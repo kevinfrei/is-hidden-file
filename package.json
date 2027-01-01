@@ -1,77 +1,58 @@
 {
   "name": "@freik/is-hidden-file",
-  "version": "1.14.1",
+  "version": "2.0.0",
   "description": "Check if a file/folder is hidden on node js that works on any platform.",
   "author": "Kevin Frei <kevinfrei@hotmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kevinfrei/is-hidden-file.git"
   },
-  "os": [
-    "darwin",
-    "linux",
-    "win32"
-  ],
-  "module": "./lib/esm/index.js",
-  "main": "./lib/cjs/index.js",
-  "types": "./lib/esm/index.d.ts",
+  "os": ["darwin", "linux", "win32"],
+  "type": "module",
+  "files": ["lib"],
+  "types": "./lib/index.d.ts",
   "exports": {
     ".": {
-      "import": "./lib/esm/index.js",
-      "require": "./lib/cjs/index.js"
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
     }
   },
   "scripts": {
-    "install": "run-script-os",
-    "install:win32": "cmake-js compile && npm run cleanup",
-    "install:default": "echo No custom build step required",
-    "clean": "rimraf lib",
-    "cjscompat": "run-script-os",
-    "cjscompat:win32": "echo {\"type\":\"commonjs\"}> ./lib/cjs/package.json",
-    "cjscompat:default": "echo '{\"type\":\"commonjs\"}'> ./lib/cjs/package.json",
-    "esmcompat": "run-script-os",
-    "esmcompat:win32": "echo {\"type\":\"module\"}> ./lib/esm/package.json",
-    "esmcompat:default": "echo '{\"type\":\"module\"}'> ./lib/esm/package.json",
-    "compat": "npm run cjscompat && npm run esmcompat",
-    "build": "tsc --project tsconfig.cjs.json && tsc --project tsconfig.esm.json && npm run compat",
-    "cleanbuild": "npm run clean && npm run build",
-    "prepare": "npm run build",
-    "prepublishOnly": "npm run test",
-    "test": "jest --config jestconfig.json",
-    "format": "er format",
-    "cleanup": "cmd /c rd /s /q build"
+    "test": "node --test --experimental-test-coverage",
+    "test:bun": "bun test",
+    "clean": "bun ./scripts/clean.ts",
+    "build": "tsc --project tsconfig.json",
+    "prepare": "tsc --project tsconfig.json",
+    "format": "prettier -w package.json *.md scripts/**/*.ts src/**/*.ts"
   },
-  "keywords": [
-    "file",
-    "is",
-    "hidden",
-    "dot",
-    "is-hidden",
-    "windows",
-    "linux"
-  ],
+  "keywords": ["file", "hidden", "dot", "is-hidden"],
   "license": "MIT",
   "devDependencies": {
-    "@freik/build-tools": "^3.6.11",
-    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.12",
-    "jest": "^30.5.2",
+    "@types/bun": "^1.5.0",
     "prettier": "^3.10.3",
-    "rimraf": "^6.1.6",
-    "ts-jest": "^29.4.16",
-    "typescript": "6.0.3"
+    "typescript": "7.1.2"
   },
-  "dependencies": {
-    "cmake-js": "^9.0.0",
-    "run-script-os": "^1.1.6"
-  },
-  "files": [
-    "lib/esm/*",
-    "lib/cjs/*",
-    "src/module.cc",
-    "CmakeLists.txt"
-  ],
   "engines": {
-    "node": "^14.13.1 || >= 16.0.0"
+    "node": ">=20.19.0",
+    "bun": ">=1.3.0"
+  },
+  "optionalDependencies": {
+    "koffi": "^3.6.0"
+  },
+  "prettier": {
+    "printWidth": 80,
+    "trailingComma": "all",
+    "singleQuote": true,
+    "proseWrap": "always",
+    "tabWidth": 2,
+    "useTabs": false,
+    "endOfLine": "lf",
+    "overrides": [
+      {
+        "files": "*.json",
+        "options": { "parser": "json" }
+      }
+    ]
   }
 }

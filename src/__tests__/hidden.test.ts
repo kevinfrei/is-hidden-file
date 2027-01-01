@@ -1,44 +1,68 @@
-// This is weird, but it works. The native module thing is kinda picky :/
-import { isHiddenFile } from '../../lib/esm/index.js';
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
 import * as path from 'path';
 import { platform } from 'os';
-import { cwd } from 'process';
+import { existsSync } from 'node:fs';
+import { dirname, join, parse } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-test('Is .git folder hidden?', () => {
-  expect(isHiddenFile(path.join(__dirname, '..', '..', '.git'))).toBe(true);
-});
+import { isHiddenFile } from '../../lib/index.js';
 
-test('Is src folder hidden?', () => {
-  expect(isHiddenFile(path.join(__dirname, '..'))).toBe(false);
-  expect(isHiddenFile(path.join(__dirname, '..', '..', 'src'))).toBe(false);
-});
-const isWin = platform() === 'win32';
+// This is phun...
+const rootDir = (() => {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  const startDir = dir;
+  const { root } = parse(dir);
 
-test('A bunch more intersting tests than just those two', () => {
-  expect(isHiddenFile('.')).toBe(false);
-  expect(isHiddenFile('..')).toBe(false);
-  if (isWin) {
-    // On Windows, this checks actual file attributes
-    process.chdir('src/__tests__');
-  } else {
-    // For *nix platforms, check for root directory stuff
-    expect(isHiddenFile('/.')).toBe(false);
-    expect(isHiddenFile('/..')).toBe(false);
-    expect(isHiddenFile('/.c')).toBe(true);
-    expect(isHiddenFile('/..d')).toBe(true);
-    expect(isHiddenFile('/a.c')).toBe(false);
-    expect(isHiddenFile('/a..c')).toBe(false);
-    expect(isHiddenFile('/.a.c')).toBe(true);
-    expect(isHiddenFile('/.a..c')).toBe(true);
+  while (true) {
+    if (existsSync(join(dir, 'package.json'))) {
+      return dir;
+    }
+    if (dir === root) {
+      throw new Error(`Could not find package.json starting from ${startDir}`);
+    }
+    dir = dirname(dir);
   }
-  expect(isHiddenFile('.a')).toBe(!isWin);
-  expect(isHiddenFile('..b')).toBe(!isWin);
-  expect(isHiddenFile('a.')).toBe(false);
-  expect(isHiddenFile('b.a')).toBe(false);
-  expect(isHiddenFile('.a.')).toBe(!isWin);
-  expect(isHiddenFile('.b.a')).toBe(!isWin);
-  expect(isHiddenFile('./a.')).toBe(false);
-  expect(isHiddenFile('../b.a')).toBe(false);
-  expect(isHiddenFile('..a/a.c')).toBe(false);
-  expect(isHiddenFile('.b/a..c')).toBe(false);
+})();
+
+describe('Hidden Folder tests', () => {
+  const isWin = platform() === 'win32';
+
+  test('Is .git folder hidden?', () => {
+    assert.equal(isHiddenFile(path.join(rootDir, '.git')), true);
+  });
+
+  test('Is src folder hidden?', () => {
+    assert.equal(isHiddenFile(path.join(rootDir, 'src')), false);
+    assert.equal(isHiddenFile(path.join(rootDir, 'src', '__tests__')), false);
+  });
+
+  test('A bunch more intersting tests than just those two', () => {
+    assert.equal(isHiddenFile('.'), false);
+    assert.equal(isHiddenFile('..'), false);
+    if (isWin) {
+      // On Windows, this checks actual file attributes
+      process.chdir('src/__tests__');
+    } else {
+      // For *nix platforms, check for root directory stuff
+      assert.equal(isHiddenFile('/.'), false);
+      assert.equal(isHiddenFile('/..'), false);
+      assert.equal(isHiddenFile('/.c'), true);
+      assert.equal(isHiddenFile('/..d'), true);
+      assert.equal(isHiddenFile('/a.c'), false);
+      assert.equal(isHiddenFile('/a..c'), false);
+      assert.equal(isHiddenFile('/.a.c'), true);
+      assert.equal(isHiddenFile('/.a..c'), true);
+    }
+    assert.equal(isHiddenFile('.a'), !isWin);
+    assert.equal(isHiddenFile('..b'), !isWin);
+    assert.equal(isHiddenFile('a.'), false);
+    assert.equal(isHiddenFile('b.a'), false);
+    assert.equal(isHiddenFile('.a.'), !isWin);
+    assert.equal(isHiddenFile('.b.a'), !isWin);
+    assert.equal(isHiddenFile('./a.'), false);
+    assert.equal(isHiddenFile('../b.a'), false);
+    assert.equal(isHiddenFile('..a/a.c'), false);
+    assert.equal(isHiddenFile('.b/a..c'), false);
+  });
 });
