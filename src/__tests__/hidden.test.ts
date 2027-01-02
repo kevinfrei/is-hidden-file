@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { isHiddenFile } from '../../lib/index.js';
+import { isHiddenFile } from '../index.ts';
 
 // This is phun...
 const rootDir = (() => {
@@ -37,7 +37,7 @@ describe('Hidden Folder tests', () => {
     assert.equal(isHiddenFile(path.join(rootDir, 'src', '__tests__')), false);
   });
 
-  test('A bunch more intersting tests than just those two', () => {
+  test('A bunch of slightly more interesting tests', () => {
     assert.equal(isHiddenFile('.'), false);
     assert.equal(isHiddenFile('..'), false);
     if (isWin) {

@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+
 /**
  * Check whether a file/folder is hidden on the system
  * original author Justin Maximillian Kimlim <kimlimjustin@gmail.com>
@@ -7,17 +9,25 @@
  * @param {string} path - file/folder absolute path
  * @returns {boolean} Result
  */
-
-import { createRequire } from 'node:module';
-
-export function isHiddenFile(path: string): boolean {
+export function isHiddenFile(
+  path: string,
+  options?: { dotIsHidden: boolean },
+): boolean {
   if (process.platform === 'win32') {
     try {
-      return isHidden(path);
+      return (
+        (options && options.dotIsHidden && justDot(path)) || isHidden(path)
+      );
     } catch (e) {
-      // Fallback to the unix/macos version, if we can't load the native binary
+      // If we can't find the file, just say it's visible, right?
+      // Not sure if this is the right default, but...whatever.
+      return false;
     }
   }
+  return justDot(path);
+}
+
+function justDot(path: string): boolean {
   // Regex's are awful, and unmaintainable, and with a passable JIT, not
   // at all faster than just running this very simple code
 
@@ -48,7 +58,7 @@ function getGetter() {
 
   if (process.versions.bun) {
     try {
-      const { dlopen, FFIType, ptr } = require('bun:ffi');
+      const { dlopen, FFIType, ptr } = re_quire('bun:ffi');
       const kernel32 = dlopen('kernel32.dll', {
         GetFileAttributesW: { args: [FFIType.ptr], returns: FFIType.u32 },
       });
@@ -63,7 +73,7 @@ function getGetter() {
     }
   }
 
-  const koffi = require('koffi');
+  const koffi = re_quire('koffi');
   const kernel32 = koffi.load('kernel32.dll');
   const GetFileAttributesW = kernel32.func(
     'uint32 __stdcall GetFileAttributesW(const char16_t *lpFileName)',

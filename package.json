@@ -1,6 +1,6 @@
 {
   "name": "@freik/is-hidden-file",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Check if a file/folder is hidden on node js that works on any platform.",
   "author": "Kevin Frei <kevinfrei@hotmail.com>",
   "repository": {
@@ -23,7 +23,7 @@
     "clean": "bun ./scripts/clean.ts",
     "build": "tsc --project tsconfig.json",
     "prepare": "tsc --project tsconfig.json",
-    "format": "prettier -w package.json *.md scripts/**/*.ts src/**/*.ts"
+    "format": "prettier -w package.json *.md scripts/*.ts src/*.ts"
   },
   "keywords": ["file", "hidden", "dot", "is-hidden"],
   "license": "MIT",
